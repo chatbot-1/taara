@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "Taara",
+    "slug": "taara",
+    "scheme": "taara",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0A0B1C",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.taara.mobile"
+    },
+    "android": {
+      "package": "app.taara.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-android.png",
+        "backgroundColor": "#14163A"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "Taara"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0A0B1C",
+          "image": "./assets/splash.png",
+          "imageWidth": 200
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Taara uses the camera to scan a show's QR code and to light your flashlight. Nothing is recorded.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Taara listens to the music in the room to keep the lights on the beat. Nothing is recorded or sent."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "icon": "./assets/icon.png"
+  }
+}

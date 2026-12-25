@@ -1,0 +1,19 @@
+# One small server with https. Start with: DOMAIN=your.domain docker compose up -d --build
+services:
+  taara:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_WEB_URL: https://${DOMAIN:?Set DOMAIN to your web address}
+      TRUST_PROXY: 1
+    volumes: [data:/data]
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN} --to taara:4000
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: [caddy:/data]
+    depends_on: [taara]
+volumes:
+  data:
+  caddy:

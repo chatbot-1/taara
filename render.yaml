@@ -1,0 +1,28 @@
+# The server, on Render's free plan. The website is on Vercel (vercel.json) and shows are kept in Neon.
+services:
+  - type: web
+    name: taara
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --omit=dev -w @taara/server -w @taara/core
+    startCommand: cd apps/server && exec node --import tsx src/index.ts
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      # Render stands behind Cloudflare, which writes the visitor's address here.
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      - key: TRUST_PROXY
+        value: "1"
+      # Asked for when the service is made. The website's address, for example https://taara.vercel.app
+      - key: PUBLIC_WEB_URL
+        sync: false
+      # The connection string from Neon. Keep it secret.
+      - key: DATABASE_URL
+        sync: false
