@@ -33,7 +33,7 @@ export function Actions({ actions }: { actions: Action[] }) {
 export function TextLink({ label, onPress, color }: { label: string; onPress: () => void; color?: string }) {
   return (
     <Press onPress={onPress} style={{ minHeight: 48, paddingHorizontal: 8, justifyContent: 'center' }}>
-      <T kind="strong" color={color} style={{ textDecorationLine: 'underline', textDecorationColor: color ?? '#FFF6E880' }}>{label}</T>
+      <T kind="strong" color={color} style={{ textDecorationLine: 'underline', textDecorationColor: color ?? '#FFFFFF80' }}>{label}</T>
     </Press>
   );
 }

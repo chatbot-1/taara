@@ -17,7 +17,7 @@ export function Field({ label, error, large, ...input }: TextInputProps & { labe
           fontFamily: large ? FONT.display : FONT.body, fontSize: large ? 27 : 17, letterSpacing: large ? 8 : 0, textAlign: large ? 'center' : 'auto',
         }}
       />
-      {error ? <T kind="strong" color="#FFB38A" accessibilityLiveRegion="polite" role="alert">{error}</T> : null}
+      {error ? <T kind="strong" color="#FF9DB8" accessibilityLiveRegion="polite" role="alert">{error}</T> : null}
     </View>
   );
 }

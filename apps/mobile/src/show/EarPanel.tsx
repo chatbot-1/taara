@@ -6,7 +6,7 @@ import { Press } from '../ui/Press';
 import { T, useMood } from '../ui/type';
 import type { Ear } from './earTypes';
 import { LookPicker } from './LookPicker';
-import { PAUSES_MUSIC } from './mic';
+import { HEARS_TABS, PAUSES_MUSIC } from './mic';
 
 const NUDGE_MS = 20;
 // These links open the app itself where it is installed.
@@ -30,10 +30,8 @@ export function EarPanel({ ear, running }: { ear: Ear; running: boolean }) {
             <T kind="heading">Keeping the last beat</T>
             <T soft>Listen again so the lights can follow the music.</T>
           </View>
-          <Press onPress={ear.listen} style={{ minHeight: 56, borderRadius: 20, justifyContent: 'center', alignItems: 'center', backgroundColor: mood.slab }}>
-            <T kind="strong" color={mood.ink}>Listen to the music</T>
-          </Press>
-          {error && <T kind="strong" color="#FFB38A" role="alert" style={{ paddingHorizontal: 4 }}>{error}</T>}
+          <Sources ear={ear} />
+          {error && <T kind="strong" color="#FF9DB8" role="alert" style={{ paddingHorizontal: 4 }}>{error}</T>}
         </View>
         <LookPicker value={ear.style} onPick={ear.setStyle} />
       </View>
@@ -57,33 +55,34 @@ export function EarPanel({ ear, running }: { ear: Ear; running: boolean }) {
     return (
       <View style={{ backgroundColor: '#13152B', borderRadius: 26, padding: 14, gap: 12 }}>
         <View style={{ paddingHorizontal: 4 }}>
-          <T kind="heading">Play your music out loud</T>
-          <T soft>Open your app, play a song, then come back here. Headphones won’t work, because Taara has to hear it too.</T>
+          <T kind="heading">Let Taara hear your music</T>
+          <T soft>{HEARS_TABS ? 'Start your music, then choose where it’s playing.' : 'Start your music on any speaker, then listen. Headphones won’t work, because Taara has to hear it too.'}</T>
         </View>
+        <Sources ear={ear} />
+        {error && <T kind="strong" color="#FF9DB8" role="alert" style={{ paddingHorizontal: 4 }}>{error}</T>}
+        <T soft style={{ paddingHorizontal: 4 }}>Taara only finds the beat. Nothing is recorded or sent.</T>
+        <T kind="heading" style={{ paddingHorizontal: 4, paddingTop: 10 }}>Open a music app (optional)</T>
         {[APPS.slice(0, 2), APPS.slice(2)].map((row, i) => (
           <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
             {row.map((a) => <Open key={a.name} label={a.name} url={a.url} />)}
           </View>
         ))}
-        <Press onPress={ear.listen} style={{ minHeight: 56, borderRadius: 20, justifyContent: 'center', alignItems: 'center', backgroundColor: mood.slab }}>
-          <T kind="strong" color={mood.ink}>Listen to the music</T>
-        </Press>
-        <T soft style={{ paddingHorizontal: 4 }}>Taara uses the microphone only to find the beat. Nothing is recorded or sent.</T>
-        {error && <T kind="strong" color="#FFB38A" role="alert" style={{ paddingHorizontal: 4 }}>{error}</T>}
         <TextLink label="Not now" onPress={() => { ear.stop(); setOpen(false); }} />
       </View>
     );
   }
   const found = state === 'found';
+  const tab = ear.source === 'tab';
   return (
     <View style={{ gap: 18 }}>
     <View style={{ backgroundColor: '#13152B', borderRadius: 26, padding: 14, gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 4, minHeight: 56 }}>
         {!found && <ActivityIndicator color={mood.text} />}
         <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
-          <T kind="heading">{state === 'asking' ? 'Allow the microphone' : !found ? 'Listening for the beat' : running ? 'Following your music' : 'Found the beat'}</T>
+          <T kind="heading">{state === 'asking' ? (tab ? 'Choose the tab with your music' : 'Allow the microphone') : !found ? 'Listening for the beat' : running ? 'Following your music' : 'Found the beat'}</T>
           <T soft>
-            {state === 'asking' ? 'It’s only used to find the beat.'
+            {state === 'asking' ? (tab ? 'Turn on “Also share tab audio” before you share.' : 'It’s only used to find the beat.')
+              : !ear.loud && tab ? 'No beat yet. Press play in the tab you shared.'
               : !ear.loud ? (PAUSES_MUSIC ? 'No beat yet. If your music stopped, swipe down for Control Centre and press play again.' : 'No beat yet. Turn the music up or bring it closer.')
               : !found ? 'This takes about ten seconds.'
               : running ? `${ear.bpm} beats a minute. Change songs whenever you like.`
@@ -99,6 +98,25 @@ export function EarPanel({ ear, running }: { ear: Ear; running: boolean }) {
     </View>
     <LookPicker value={ear.style} onPick={ear.setStyle} />
     </View>
+  );
+}
+
+/** The ways Taara can hear music on this device. */
+function Sources({ ear }: { ear: Ear }) {
+  return (
+    <>
+      {HEARS_TABS && <Way label="Hear a browser tab" hint="Best on this computer. Room noise can’t get in, and headphones work." onPress={() => ear.listen('tab')} />}
+      <Way label="Listen with the microphone" hint="Works with any speaker, band or DJ. Keep this device close to the music." onPress={() => ear.listen('mic')} />
+    </>
+  );
+}
+function Way({ label, hint, onPress }: { label: string; hint: string; onPress: () => void }) {
+  const mood = useMood();
+  return (
+    <Press onPress={onPress} style={{ borderRadius: 20, paddingVertical: 14, paddingHorizontal: 18, backgroundColor: mood.slab }}>
+      <T kind="heading" color={mood.ink}>{label}</T>
+      <T color={mood.ink}>{hint}</T>
+    </Press>
   );
 }
 

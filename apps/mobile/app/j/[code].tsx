@@ -226,7 +226,7 @@ function InShow({ code, calm, spot, torch, onMove }: { code: string; calm: boole
               onPress={() => (withTorch ? torch.turnOff() : void torch.turnOn())}
             />
           )}
-          {!calm && torch.note && <T kind="strong" color="#FFB38A" role="alert" style={{ marginTop: 8 }}>{torch.note}</T>}
+          {!calm && torch.note && <T kind="strong" color="#FF9DB8" role="alert" style={{ marginTop: 8 }}>{torch.note}</T>}
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 12, paddingBottom: inset.bottom }}>
           <TextLink label="Change my place" onPress={onMove} />

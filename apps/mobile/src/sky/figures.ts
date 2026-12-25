@@ -26,15 +26,15 @@ export interface Figure {
   turn: number;
 }
 
-const WARM = hexToRgb('#FFF1D6');
-const GOLD = hexToRgb('#FFC23D');
+const WARM = hexToRgb('#F3F1FF');
+const PINK = hexToRgb('#FF5CB0');
 const TAU = Math.PI * 2;
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const set = (o: Float32Array, s: number, c: RGB, k = 1) => { o[0] = s; o[1] = c[0] * k; o[2] = c[1] * k; o[3] = c[2] * k; };
 const tmp: RGB = [0, 0, 0];
 
 /** The crowd at rest: phones held up, with a slow wave of colour running through them. */
-const IDLE: Look = { effect: 'wave', a: 'haldi', b: 'rani' };
+const IDLE: Look = { effect: 'wave', a: 'firozi', b: 'rani' };
 function crowdLight(l: Light, o: Float32Array, look = IDLE): void {
   cueColor(look, l.t, 60, l.spot, false, tmp);
   const near = l.spot.y;
@@ -145,13 +145,13 @@ function solidPosts(distance: typeof starDistance, w: number, h: number, max: nu
   }
 }
 
-const HEART = hexToRgb('#FFE9B8');
-const AMBER = hexToRgb('#FFA62B');
-const ROSE = hexToRgb('#FF2E7E');
+const HEART = hexToRgb('#F0FBFF');
+const VIOLET = hexToRgb('#9A5CFF');
+const ROSE = hexToRgb('#FF2E9A');
 type Shades = readonly [RGB, RGB, RGB];
-const SUNRISE: Shades = [HEART, AMBER, ROSE];
+const NEON: Shades = [HEART, VIOLET, ROSE];
 const blend: RGB = [0, 0, 0];
-/** Warm white in the middle, through gold, to rose at the tips. */
+/** White in the middle, through violet, to pink at the tips. */
 function starColor(u: number, [core, middle, edge]: Shades): RGB {
   const near = u < 0.42;
   const f = clamp01(near ? u / 0.42 : (u - 0.42) / 0.5);
@@ -159,7 +159,7 @@ function starColor(u: number, [core, middle, edge]: Shades): RGB {
   for (let i = 0; i < 3; i++) blend[i] = from[i]! + (to[i]! - from[i]!) * f;
   return blend;
 }
-const star = (swellAt: (l: Light) => number, name = 'star', distance = starDistance, shades = SUNRISE, look = IDLE): Figure => ({
+const star = (swellAt: (l: Light) => number, name = 'star', distance = starDistance, shades = NEON, look = IDLE): Figure => ({
   key: () => name, form: (w, h, max) => solidPosts(distance, w, h, max), crowd: true, turn: 0.34,
   paint: (l, o) => {
     if (!l.post) return crowdLight(l, o, look);
@@ -203,7 +203,7 @@ export interface MusicFeed {
   /** Milliseconds since the music's first known beat, and its tempo. */
   beat: () => { ms: number; bpm: number } | null;
 }
-const WHITE = hexToRgb('#FFF6E8');
+const WHITE = hexToRgb('#FFFFFF');
 const toward = (c: RGB, d: RGB, k: number): RGB => [c[0] + (d[0] - c[0]) * k, c[1] + (d[1] - c[1]) * k, c[2] + (d[2] - c[2]) * k];
 
 /**
@@ -212,7 +212,7 @@ const toward = (c: RGB, d: RGB, k: number): RGB => [c[0] + (d[0] - c[0]) * k, c[
  */
 export function musicFigure(feed: MusicFeed): Figure {
   const level = new Float32Array(8);
-  let last = 0, punch = 0, ring = 1, loud = 0, bass = 0, design: Design = 'star', shades = SUNRISE, colours = '';
+  let last = 0, punch = 0, ring = 1, loud = 0, bass = 0, design: Design = 'star', shades = NEON, colours = '';
   const at = (v: number) => { const f = clamp01(v) * 7, i = Math.min(6, Math.floor(f)); return level[i]! + (level[i + 1]! - level[i]!) * (f - i); };
   return {
     key: () => `music-${feed.look().design}`, crowd: true, turn: 0.34, quick: true,
@@ -335,9 +335,9 @@ export function venueFigure(spots: () => readonly number[], mine: () => Spot | n
       const me = mine();
       if (me) {
         const d = Math.hypot((p.u - me.x) * 24, (p.v - me.y) * 24);
-        if (d < 0.75) return set(o, 6, GOLD);
+        if (d < 0.75) return set(o, 6, PINK);
         const ring = 2 + ((l.t * 0.0022) % 4);
-        if (Math.abs(d - ring) < 0.6) return set(o, 2.4, GOLD, 1.1 - ring / 6);
+        if (Math.abs(d - ring) < 0.6) return set(o, 2.4, PINK, 1.1 - ring / 6);
       }
       const list = spots();
       for (let i = 0; i + 1 < list.length; i += 2) {
@@ -376,7 +376,7 @@ export function crowdFigure(now: () => { look: Look; ms: number; bpm: number } |
 
 /** Counts down in lights, then hands over. */
 export function countdownFigure(msLeft: () => number, after: Figure): Figure {
-  const digits = Array.from({ length: 10 }, (_, i) => textFigure([String(i)], i <= 3 ? GOLD : WARM));
+  const digits = Array.from({ length: 10 }, (_, i) => textFigure([String(i)], i <= 3 ? PINK : WARM));
   const now = () => { const left = msLeft(); return left > 0 ? digits[Math.min(9, Math.ceil(left / 1000))]! : after; };
   return {
     key: () => now().key(),

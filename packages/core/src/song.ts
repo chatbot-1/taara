@@ -254,7 +254,7 @@ export function composeShow(o: Onsets, song: SongBeat, colours: readonly Pick<Cu
     // Colours change when the song does, and every other part while it does not.
     if (mood !== last || i % 2 === 0) pair++;
     last = mood;
-    const { a, b } = colours[pair % colours.length] ?? { a: 'haldi' as LightKey, b: 'rani' as LightKey };
+    const { a, b } = colours[pair % colours.length] ?? { a: 'firozi' as LightKey, b: 'rani' as LightKey };
     cues.push({ effect: MOODS[mood]![used[mood]!++ % MOODS[mood]!.length]!, a, b, beats });
   });
   const program = { bpm: song.bpm, cues };

@@ -1,9 +1,10 @@
 import type { MusicStyle } from '@taara/core';
 import type { MusicFeed } from '../sky/figures';
+import type { Source } from './micTypes';
 
 export type Style = Omit<MusicStyle, 'calm'>;
 
-/** Follows music that plays anywhere in the room: Spotify, YouTube, a DJ. */
+/** Follows music from any speaker in the room, or from another tab of this browser. */
 export interface Ear {
   state: 'off' | 'asking' | 'listening' | 'found';
   /** Beats a minute, once found. */
@@ -15,7 +16,8 @@ export interface Ear {
   setStyle: (s: Partial<Style>) => void;
   /** What the lights on this screen move to. */
   feed: MusicFeed;
-  listen: () => void;
+  source: Source;
+  listen: (source: Source) => void;
   stop: () => void;
   /** Shifts the lights against the music, in ms. */
   nudge: (ms: number) => void;
