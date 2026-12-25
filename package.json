@@ -1,0 +1,28 @@
+{
+  "name": "taara",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,app -c yellow,magenta \"npm run dev -w @taara/server\" \"npm run dev -w @taara/mobile\"",
+    "dev:server": "npm run dev -w @taara/server",
+    "dev:app": "npm run dev -w @taara/mobile",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build -w @taara/mobile",
+    "start": "npm run start -w @taara/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2",
+    "minimatch": "^11.0.23"
+  }
+}

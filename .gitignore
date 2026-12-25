@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+dist/
+web-build/
+/apps/mobile/ios/
+/apps/mobile/android/
+expo-env.d.ts
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.playwright-mcp/
+/apps/server/data/
