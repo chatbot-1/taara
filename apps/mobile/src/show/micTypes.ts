@@ -1,3 +1,5 @@
+/** Where the music comes from: the room, or another tab of this browser. */
+export type Source = 'mic' | 'tab';
 export interface Mic {
   sampleRate: number;
   /** Known delay between a sound and its sample, in seconds. */
@@ -6,5 +8,5 @@ export interface Mic {
 }
 export interface MicEvents { onSound: (samples: Float32Array) => void; onLost: () => void }
 export class MicError extends Error {
-  constructor(readonly why: 'refused' | 'missing' | 'unsupported') { super(why); }
+  constructor(readonly why: 'refused' | 'missing' | 'silent' | 'unsupported') { super(why); }
 }

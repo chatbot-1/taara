@@ -20,7 +20,7 @@ export function Toggle({ label, hint, on, busy, onPress }: { label: string; hint
         <T kind="heading" style={{ textAlign: 'left' }}>{label}</T>
         <T soft style={{ textAlign: 'left' }}>{hint}</T>
       </View>
-      <View style={{ width: 64, height: 38, borderRadius: 19, padding: 4, backgroundColor: on ? '#FFC23D' : '#3A3D63', alignItems: on ? 'flex-end' : 'flex-start' }}>
+      <View style={{ width: 64, height: 38, borderRadius: 19, padding: 4, backgroundColor: on ? mood.go : '#3A3D63', alignItems: on ? 'flex-end' : 'flex-start' }}>
         <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: on ? mood.ink : mood.soft }} />
       </View>
     </Press>

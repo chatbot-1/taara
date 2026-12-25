@@ -24,7 +24,7 @@ export function Invite({ code, joinUrl }: { code: string; joinUrl: string }) {
     <View style={{ marginHorizontal: 16, marginBottom: 16, borderRadius: 32, backgroundColor: '#FFFFFF', alignItems: 'center', paddingTop: 4, paddingBottom: 12, overflow: 'hidden' }}>
       <QrCard url={joinUrl} size={size} ink={INK} />
       <T color={INK}>Guests scan this, or type</T>
-      <T kind="title" color={INK} selectable style={{ letterSpacing: 6, fontSize: 40, lineHeight: 46 }}>{code}</T>
+      <T kind="title" color={INK} selectable style={{ letterSpacing: 5, fontSize: 38, lineHeight: 44 }}>{code}</T>
       <TextLink label={note} onPress={() => void share()} color={INK} />
     </View>
   );

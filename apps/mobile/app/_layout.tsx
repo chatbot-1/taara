@@ -1,6 +1,6 @@
-import { Poppins_400Regular } from '@expo-google-fonts/poppins/400Regular';
-import { Poppins_600SemiBold } from '@expo-google-fonts/poppins/600SemiBold';
-import { Poppins_700Bold } from '@expo-google-fonts/poppins/700Bold';
+import { Onest_400Regular } from '@expo-google-fonts/onest/400Regular';
+import { Onest_600SemiBold } from '@expo-google-fonts/onest/600SemiBold';
+import { Anybody_800ExtraBold } from '@expo-google-fonts/anybody/800ExtraBold';
 import { useFonts } from 'expo-font';
 import { Slot } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -15,7 +15,7 @@ import { serverAwake } from '../src/net/wake';
 void SplashScreen.preventAutoHideAsync();
 
 export default function Layout() {
-  const [ready, failed] = useFonts({ PoppinsBold: Poppins_700Bold, Poppins: Poppins_400Regular, PoppinsStrong: Poppins_600SemiBold });
+  const [ready, failed] = useFonts({ AnybodyBold: Anybody_800ExtraBold, Onest: Onest_400Regular, OnestStrong: Onest_600SemiBold });
   const go = ready || !!failed;
   useEffect(() => { if (go) void SplashScreen.hideAsync(); }, [go]);
   // The server may be asleep. Waking it now means it is ready by the time someone presses a button.

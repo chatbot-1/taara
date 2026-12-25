@@ -168,12 +168,12 @@ function DeleteShow({ code, name, token, onDone }: { code: string; name: string;
         <>
           <T kind="strong" style={{ paddingHorizontal: 8 }}>{`Delete “${name}”? Its code and QR will stop working.`}</T>
           <View style={{ flexDirection: 'row', gap: 12 }}>
-            <TextLink label={busy ? 'Deleting' : 'Delete the show'} color="#FFB38A" onPress={() => { if (!busy) void remove(); }} />
+            <TextLink label={busy ? 'Deleting' : 'Delete the show'} color="#FF9DB8" onPress={() => { if (!busy) void remove(); }} />
             <TextLink label="Keep it" onPress={() => setAsked(false)} />
           </View>
         </>
       )}
-      {error && <T kind="strong" color="#FFB38A" role="alert" style={{ paddingHorizontal: 8 }}>{error}</T>}
+      {error && <T kind="strong" color="#FF9DB8" role="alert" style={{ paddingHorizontal: 8 }}>{error}</T>}
     </View>
   );
 }

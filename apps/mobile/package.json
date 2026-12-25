@@ -10,7 +10,8 @@
     "build": "expo export --platform web --output-dir dist --clear"
   },
   "dependencies": {
-    "@expo-google-fonts/poppins": "^0.4.1",
+    "@expo-google-fonts/anybody": "^0.4.2",
+    "@expo-google-fonts/onest": "^0.4.2",
     "@expo/metro-runtime": "~58.0.19",
     "@taara/core": "*",
     "expo": "~58.1.5",

@@ -27,7 +27,7 @@ export function LivePads({ live, running, onFire, onRelease: release }: Props) {
   };
   const onRelease = () => { unqueue(); setAsked(null); release(); };
   const current = asked ?? live;
-  const [a, setA] = useState<LightKey>('haldi');
+  const [a, setA] = useState<LightKey>('firozi');
   const [b, setB] = useState<LightKey>('rani');
   const recolor = (next: { a?: LightKey; b?: LightKey }) => {
     if (next.a) setA(next.a);

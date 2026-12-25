@@ -5,14 +5,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { heartFigure, planetFigure, starFigure } from '../src/sky/figures';
 import { MOODS } from '../src/sky/moods';
 import { sky } from '../src/sky/store';
+import { Headline, headlineHeight } from '../src/ui/Headline';
 import { Press } from '../src/ui/Press';
 import { MoodContext, T } from '../src/ui/type';
 
 /** The lights put on a small show of their own. The star is home, so it stays longest. */
 const ACTS = [
-  { figure: starFigure, mood: 'home', ms: 9000 },
-  { figure: heartFigure, mood: 'wait', ms: 6000 },
-  { figure: planetFigure, mood: 'join', ms: 6000 },
+  { figure: starFigure, mood: 'home', ms: 9000, light: '#FF4FB0' },
+  { figure: heartFigure, mood: 'wait', ms: 6000, light: '#FF3D7F' },
+  { figure: planetFigure, mood: 'join', ms: 6000, light: '#3DD6FF' },
 ] as const;
 const WIDE = 1080;
 const COLUMN = 1560;
@@ -56,13 +57,15 @@ export default function Home() {
 
   const align = wide ? 'left' : 'center';
   const roomy = height >= 700;
-  const big = wide ? Math.min(88, width * 0.058, height * 0.115) : Math.min(58, (width - 44) / 7.75);
-  const name = <T kind="title" role="none" style={{ textAlign: align, fontSize: wide ? 34 : 28, lineHeight: 42 }}>Taara</T>;
+  // As big as the space allows, in three rows, or four on a tall phone.
+  const rows = wide || height < 760 ? 3 : 4;
+  const most = wide ? Math.min(760, width * 0.47) : Math.min(560, width - 40);
+  const room = height * (wide ? 0.43 : 0.31);
+  const measure = Math.min(most, (most * room) / headlineHeight(rows, most));
+  const name = <T kind="title" role="none" style={{ textAlign: align, fontSize: wide ? 26 : 22, lineHeight: 42 }}>Taara</T>;
   const words = (
     <>
-      <T kind="hero" style={{ textAlign: align, fontSize: big, lineHeight: big * 1.08, letterSpacing: big * -0.04 }}>
-        {'Make the whole\ncrowd glow'}
-      </T>
+      <Headline width={measure} rows={rows} light={ACTS[act]!.light} />
       {(wide || roomy) && (
         <T kind="lead" style={{ textAlign: align, maxWidth: wide ? 480 : 350, ...(wide ? { fontSize: 19, lineHeight: 30 } : null) }}>
           Guests scan your code and hold up their phones. You press start, and they all light up together.

@@ -8,10 +8,10 @@ import type { Style } from './earTypes';
 
 const PATHS = Object.fromEntries(DESIGN_KEYS.map((k) => [k, designPath(k, 56)])) as Record<Style['design'], string>;
 const COLOURS: { name: string; a: LightKey; b: LightKey }[] = [
-  { name: 'Marigold', a: 'haldi', b: 'rani' },
+  { name: 'Neon', a: 'firozi', b: 'rani' },
   { name: 'Rose', a: 'rani', b: 'jamun' },
   { name: 'Ocean', a: 'firozi', b: 'neel' },
-  { name: 'Fire', a: 'kesari', b: 'haldi' },
+  { name: 'Fire', a: 'kesari', b: 'rani' },
   { name: 'Parrot', a: 'mehndi', b: 'firozi' },
   { name: 'Moonlight', a: 'kora', b: 'neel' },
 ];
