@@ -55,7 +55,7 @@ export default function Join() {
         back={{ label: 'Back' }}
         actions={[
           { label: busy ? (waking ? 'Getting Taara ready, up to a minute' : 'Finding the show') : 'Find the show', onPress: () => void find(code), busy },
-          ...(Platform.OS === 'web' ? [] : [{ label: 'Scan a QR code', onPress: () => setScanning(true), quiet: true }]),
+          { label: 'Scan a QR code', onPress: () => setScanning(true), quiet: true },
         ]}
       >
         <Field

@@ -1,9 +1,10 @@
 import { CODE_LENGTH, cleanCode } from '@taara/core';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useRef } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Linking, Platform, StyleSheet, View } from 'react-native';
 import { plain } from '../sky/figures';
 import { Actions } from './Actions';
+import { readyToScan } from './qrReader';
 import { Stage } from './Stage';
 import { MoodContext, T } from './type';
 
@@ -17,19 +18,30 @@ export function codeFromLink(text: string): string | null {
 export function ScanSheet({ onClose, onCode }: { onClose: () => void; onCode: (code: string) => void }) {
   const [permission, ask] = useCameraPermissions();
   const done = useRef(false);
-  if (!permission?.granted) {
-    const blocked = permission && !permission.canAskAgain;
+  const [ready, setReady] = useState(false);
+  const [broken, setBroken] = useState(false);
+  useEffect(() => { void readyToScan().then(() => setReady(true), () => setBroken(true)); }, []);
+  const web = Platform.OS === 'web';
+  if (!permission?.granted || !ready || broken) {
+    const blocked = permission && !permission.granted && (web ? permission.status === 'denied' : !permission.canAskAgain);
+    const camera = blocked
+      ? (web ? [] : [{ label: 'Open settings', onPress: () => void Linking.openSettings() }])
+      : broken ? [] : [{ label: 'Turn on the camera', onPress: () => void ask(), busy: !!permission?.granted }];
     return (
       <Stage
         mood="join"
         figure={plain}
         actions={[
-          { label: blocked ? 'Open settings' : 'Turn on the camera', onPress: () => void (blocked ? Linking.openSettings() : ask()) },
-          { label: 'Type the code instead', onPress: onClose, quiet: true },
+          ...camera,
+          { label: 'Type the code instead', onPress: onClose, quiet: camera.length > 0 },
         ]}
       >
         <T kind="title">Scan the host’s code</T>
-        <T kind="lead">Taara needs the camera to read it. Nothing is recorded.</T>
+        <T kind="lead">
+          {broken ? 'The camera can’t be used here. Scan with your phone’s own camera app, or type the code.'
+            : blocked && web ? 'The camera is blocked for this site. Allow it in your browser’s site settings, or scan with your phone’s own camera app.'
+            : 'Taara needs the camera to read it. Nothing is recorded.'}
+        </T>
       </Stage>
     );
   }
@@ -38,6 +50,7 @@ export function ScanSheet({ onClose, onCode }: { onClose: () => void; onCode: (c
       <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: '#0A0B1C' }}>
         <CameraView
           style={StyleSheet.absoluteFill}
+          onMountError={() => setBroken(true)}
           barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
           onBarcodeScanned={({ data }) => {
             const code = codeFromLink(data);

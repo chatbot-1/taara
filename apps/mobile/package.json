@@ -4,16 +4,17 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "dev": "expo start",
-    "web": "expo start --web",
+    "dev": "node scripts/copy-qr-reader.mjs && expo start",
+    "web": "node scripts/copy-qr-reader.mjs && expo start --web",
     "typecheck": "tsc --noEmit",
-    "build": "expo export --platform web --output-dir dist --clear"
+    "build": "node scripts/copy-qr-reader.mjs && expo export --platform web --output-dir dist --clear"
   },
   "dependencies": {
     "@expo-google-fonts/anybody": "^0.4.2",
     "@expo-google-fonts/onest": "^0.4.2",
     "@expo/metro-runtime": "~58.0.19",
     "@taara/core": "*",
+    "barcode-detector": "^3.2.6",
     "expo": "~58.1.5",
     "expo-audio": "~58.0.12",
     "expo-camera": "~58.0.15",
