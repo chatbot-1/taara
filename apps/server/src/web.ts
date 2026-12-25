@@ -14,6 +14,8 @@ export function serveWeb(app: Express, dir: string, config: Config) {
     useDefaults: false,
     directives: {
       defaultSrc: ["'self'"],
+      // The QR reader for the website is WebAssembly.
+      scriptSrc: ["'self'", "'wasm-unsafe-eval'"],
       connectSrc: ["'self'", live, 'blob:'],
       imgSrc: ["'self'", 'data:', 'blob:'],
       mediaSrc: ["'self'", 'blob:'],

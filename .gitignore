@@ -12,3 +12,4 @@ expo-env.d.ts
 .DS_Store
 .playwright-mcp/
 /apps/server/data/
+/apps/mobile/public/qr-reader.wasm
