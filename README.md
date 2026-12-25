@@ -41,6 +41,9 @@ one object made of lights that moves with the sound, and picks its design and co
 app and on the web, where it needs https or localhost. On an iPhone, turning on the microphone pauses music playing on
 that same phone; press play again in Control Centre.
 
+In Chrome or Edge on a computer, a host can share the sound of another tab instead of using the microphone, so noise in
+the room can't get in (`apps/mobile/src/show/mic.web.ts`). Other browsers and phones don't allow it.
+
 On the web, a host can also use a song file. Taara finds its tempo and first beat, writes a show for it, and
 plays it in step with the lights. The file stays in the host's browser. The phone app can't do this yet.
 

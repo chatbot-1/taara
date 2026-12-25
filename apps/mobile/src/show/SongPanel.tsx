@@ -40,7 +40,7 @@ export function SongPanel({ deck, program, onProgram }: Props) {
             <T soft>{busy ? 'Finding the beat' : 'Taara writes a show just for it. The song stays on this device.'}</T>
           </View>
         </Press>
-        {error && <T kind="strong" color="#FFB38A" role="alert">{error}</T>}
+        {error && <T kind="strong" color="#FF9DB8" role="alert">{error}</T>}
       </View>
     );
   }
@@ -58,7 +58,7 @@ export function SongPanel({ deck, program, onProgram }: Props) {
         <T kind="heading" numberOfLines={1}>{song.name}</T>
         <T soft>{`${clock(song.seconds)} minutes, ${Math.round(song.beat.bpm)} beats a minute`}</T>
       </View>
-      {!song.sure && <T kind="strong" color="#FFB38A">Taara couldn’t hear a steady beat. Play the song and tap along to it below.</T>}
+      {!song.sure && <T kind="strong" color="#FF9DB8">Taara couldn’t hear a steady beat. Play the song and tap along to it below.</T>}
       <Wave song={song} program={program} deck={deck} />
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Press onPress={() => (deck.previewing ? deck.pause() : deck.preview())} style={{ flex: 1, minHeight: 56, borderRadius: 20, justifyContent: 'center', alignItems: 'center', backgroundColor: '#2A2D57' }}>
@@ -142,7 +142,7 @@ function Wave({ song, program, deck }: { song: Song; program: Program; deck: Son
       <Svg width="100%" height={80} viewBox={`0 0 ${BARS * 4} 80`} preserveAspectRatio="none">
         {bars.map((b, i) => <Rect key={i} x={i * 4 + 0.6} y={(80 - b.h) / 2} width={2.8} height={b.h} rx={1.4} fill={b.fill} />)}
       </Svg>
-      <View ref={head} pointerEvents="none" style={{ position: 'absolute', left: -1.5, top: 0, width: 3, height: 80, borderRadius: 2, backgroundColor: '#FFF6E8', opacity: 0 }} />
+      <View ref={head} pointerEvents="none" style={{ position: 'absolute', left: -1.5, top: 0, width: 3, height: 80, borderRadius: 2, backgroundColor: '#FFFFFF', opacity: 0 }} />
     </View>
   );
 }

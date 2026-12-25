@@ -104,7 +104,7 @@ export function ProgramEditor({ program, locked, current, onChange, onPreview, f
   return (
     <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 12 }}>
       <T soft style={{ paddingHorizontal: 4 }}>{locked ? 'Stop the show to change it.' : `${clock(programMs(draft))} minutes long. Tap a part to change it.`}</T>
-      {warning && <T kind="strong" color="#FFB38A" role="alert">{warning}</T>}
+      {warning && <T kind="strong" color="#FF9DB8" role="alert">{warning}</T>}
       {ear && !song && !deck?.busy && !locked && <EarPanel ear={ear} running={false} />}
       {!locked && deck && <SongPanel deck={deck} program={draft} onProgram={(p) => { const ok = commit(p, null); if (ok) setOpen(null); return ok; }} />}
       {!locked && (

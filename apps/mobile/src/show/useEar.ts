@@ -4,7 +4,7 @@ import type { ShowLink } from '../net/link';
 import type { MusicFeed } from '../sky/figures';
 import type { Ear, Style } from './earTypes';
 import { openMic } from './mic';
-import { MicError, type Mic } from './micTypes';
+import { MicError, type Mic, type Source } from './micTypes';
 
 /** Long enough to be sure of a beat, short enough to notice a new song. */
 const WINDOW_S = 10;
@@ -15,9 +15,9 @@ const SLIP_MS = 18;
 const LEAD_MS = 3000;
 const GROUPS = 8;
 
-type Shown = Pick<Ear, 'state' | 'bpm' | 'loud' | 'error'>;
-const FIRST: Style = { design: 'star', a: 'haldi', b: 'rani' };
-const OFF: Shown = { state: 'off', bpm: null, loud: true, error: null };
+type Shown = Pick<Ear, 'state' | 'bpm' | 'loud' | 'error' | 'source'>;
+const FIRST: Style = { design: 'star', a: 'firozi', b: 'rani' };
+const OFF: Shown = { state: 'off', bpm: null, loud: true, error: null, source: 'mic' };
 
 class Listener {
   shown = OFF;
@@ -28,6 +28,7 @@ class Listener {
   /** When each recent block says the first sample was heard, in local time. The earliest was held up least. */
   private zeros: number[] = [];
   private soundAt = 0;
+  private thoughtAt = 0;
   private session = 0;
   private last: Heard | null = null;
   private agreed = 0;
@@ -81,10 +82,10 @@ class Listener {
 
   private set(part: Partial<Shown>) { this.shown = { ...this.shown, ...part }; this.changed(this.shown); }
 
-  listen = async () => {
+  listen = async (source: Source) => {
     if (this.shown.state !== 'off') return;
     const session = ++this.session;
-    this.set({ ...OFF, state: 'asking' });
+    this.set({ ...OFF, state: 'asking', source });
     this.meter = null;
     this.count = 0;
     this.zeros = [];
@@ -102,23 +103,28 @@ class Listener {
       this.count += samples.length;
       this.zeros.push(this.soundAt - (this.count / mic.sampleRate + mic.latency) * 1000);
       if (this.zeros.length > 1000) this.zeros.shift();
+      // Browsers slow the timers of a tab in the background, but sound keeps arriving.
+      if (this.soundAt - this.thoughtAt >= EVERY_MS) this.think();
     };
-    const lost = () => { if (session === this.session) { this.stop(); this.set({ error: 'The microphone was turned off. Listen again to carry on.' }); } };
+    const lost = () => { if (session === this.session) { this.stop(); this.set({ source, error: source === 'tab' ? 'That tab stopped sharing its sound. Choose it again to carry on.' : 'The microphone was turned off. Listen again to carry on.' }); } };
     try {
-      const mic = await openMic({ onSound, onLost: lost });
+      const mic = await openMic({ onSound, onLost: lost }, source);
       if (session !== this.session) { mic.close(); return; }
       this.mic = mic;
       this.meter = new SoundMeter(mic.sampleRate, WINDOW_S);
       for (const b of early) { this.meter.feed(b); this.count += b.length; }
       this.soundAt = performance.now();
-      this.timer = setInterval(this.think, EVERY_MS);
+      this.timer = setInterval(() => { if (performance.now() - this.thoughtAt >= EVERY_MS) this.think(); }, EVERY_MS);
       this.set({ state: 'listening' });
     } catch (e) {
       if (session !== this.session) return;
       this.stop();
       const why = e instanceof MicError ? e.why : 'unsupported';
       this.set({
-        error: why === 'refused' ? 'Taara needs the microphone to hear the music. Allow it in the settings, then listen again.'
+        source,
+        error: why === 'silent' ? 'That came without sound. Choose a tab, and turn on “Also share tab audio” before you share.'
+          : source === 'tab' ? 'No tab was shared. Choose the tab that plays your music.'
+          : why === 'refused' ? 'Taara needs the microphone to hear the music. Allow it in the settings, then listen again.'
           : why === 'missing' ? 'This device has no microphone. Host from a phone instead.'
           : 'The microphone can’t be used here. In a browser, Taara must be opened over https or on this computer.',
       });
@@ -136,6 +142,7 @@ class Listener {
 
   private think = () => {
     const { mic, meter, link } = this;
+    this.thoughtAt = performance.now();
     if (!mic || !meter || !link.synced()) return;
     // The phone may take the microphone away while another app is open, without saying so.
     if (performance.now() - this.soundAt > 2500) { this.last = null; this.agreed = 0; this.set({ loud: false }); return; }
@@ -198,6 +205,6 @@ export function useEar(link: ShowLink | null): Ear | null {
   }, [link]);
   // Not remembered between renders: the look can also come from the show itself, after a reload.
   return ear && {
-    ...shown, style: ear.look(), setStyle: ear.setStyle, feed: ear.feed, listen: () => void ear.listen(), stop: ear.stop, nudge: ear.nudge, start: ear.start,
+    ...shown, style: ear.look(), setStyle: ear.setStyle, feed: ear.feed, listen: (source) => void ear.listen(source), stop: ear.stop, nudge: ear.nudge, start: ear.start,
   };
 }

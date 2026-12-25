@@ -29,8 +29,7 @@ interface Props {
 
 /**
  * A screen: words and actions in front, lights in whatever space they leave.
- * Words sit in a
- * centred column. On wide screens, long content moves beside the lights.
+ * Words sit in a centred column. On wide screens, long content moves beside the lights.
  */
 export function Stage({ mood, figure, children, actions = [], back, skyShare, topOn, onSky, skyLabel }: Props) {
   const router = useRouter();
@@ -76,7 +75,10 @@ export function Stage({ mood, figure, children, actions = [], back, skyShare, to
   };
 
   const centre = !scrolls;
-  const column = { width: '100%', maxWidth: COLUMN, alignSelf: 'center' } as const;
+  const column = wide ? { width: COLUMN } as const : { width: '100%', maxWidth: COLUMN, alignSelf: 'center' } as const;
+  const place = wide ? { position: 'absolute', left: COLUMN + 32, right: 32, top: 32, bottom: 32 }
+    : scrolls ? { height: height * skyShare, marginHorizontal: 8 }
+    : { flex: 1, minHeight: 120, ...(onSky ? { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 16 } : null) };
   const header = (
     <View style={{ minHeight: 60, justifyContent: 'center', alignItems: 'flex-start', paddingHorizontal: 16 }}>
       {back && (
@@ -103,29 +105,15 @@ export function Stage({ mood, figure, children, actions = [], back, skyShare, to
     ? <ScrollView ref={scroll} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView>
     : <View style={{ paddingHorizontal: 24, paddingBottom: 12, paddingTop: 12, gap: 8 }}>{children}</View>;
 
+  // One tree for every width: turning the phone must not lose what someone is typing.
   return (
     <MoodContext.Provider value={mood}>
       <CentreContext.Provider value={centre}>
-        <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column', ...(wide ? { width: '100%', maxWidth: 1240, alignSelf: 'center' } : null) }}>
-          {wide ? (
-            <>
-              <View style={{ width: COLUMN }}>
-                <Animated.View style={{ flex: 1, opacity: fade }}>
-                  {header}
-                  {words}
-                </Animated.View>
-                <Actions actions={actions} />
-              </View>
-              {skyView({ flex: 1, margin: 32 })}
-            </>
-          ) : (
-            <>
-              <Animated.View style={{ paddingTop: inset.top, opacity: fade }}>{header}</Animated.View>
-              {skyView(scrolls ? { height: height * skyShare, marginHorizontal: 8 } : { flex: 1, minHeight: 120, ...(onSky ? { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 16 } : null) })}
-              <Animated.View style={{ ...column, opacity: fade, ...(scrolls ? { flex: 1 } : null) }}>{words}</Animated.View>
-              <View style={column}><Actions actions={actions} /></View>
-            </>
-          )}
+        <View style={{ flex: 1, ...(wide ? { width: '100%', maxWidth: 1240, alignSelf: 'center' } : null) }}>
+          <Animated.View style={{ paddingTop: inset.top, opacity: fade, ...(wide ? column : null) }}>{header}</Animated.View>
+          {skyView(place)}
+          <Animated.View style={{ ...column, opacity: fade, ...(scrolls ? { flex: 1 } : null) }}>{words}</Animated.View>
+          <View style={column}><Actions actions={actions} /></View>
         </View>
       </CentreContext.Provider>
     </MoodContext.Provider>
